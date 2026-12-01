@@ -39,3 +39,11 @@ describe('deviceHTML', () => {
     ).not.toContain('pd-device-island')
   })
 })
+
+describe('deviceHTML on the phone', () => {
+  it('renders as before', () => {
+    expect(deviceHTML({ src: '/a.webp', alt: 'A' })).toMatchInlineSnapshot(
+      `"<span class="pd-device" style="--pd-device-aspect:390 / 844;--pd-device-bezel:3.6;--pd-device-radius:14.8621;--pd-device-screen-radius:11.2621;--pd-device-button-depth:0.8;--pd-device-island-width:29.7527;--pd-device-island-height:8.7369;--pd-device-island-top:2.5975"><span class="pd-device-body"><span class="pd-device-button" data-side="left" style="--pd-device-button-start:17.5%;--pd-device-button-length:4.5%"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start:25.5%;--pd-device-button-length:8.5%"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start:36%;--pd-device-button-length:8.5%"></span><span class="pd-device-button" data-side="right" style="--pd-device-button-start:28.999999999999996%;--pd-device-button-length:14.000000000000002%"></span><span class="pd-device-screen"><img class="pd-device-fill" src="/a.webp" alt="A" loading="lazy" decoding="async"><span class="pd-device-island"></span></span></span></span>"`,
+    )
+  })
+})

@@ -50,3 +50,29 @@ describe('deviceVars', () => {
     )
   })
 })
+
+describe('existing presets', () => {
+  it('keeps phone and tablet vars unchanged', () => {
+    expect(deviceVars('phone')).toMatchInlineSnapshot(`
+      {
+        "--pd-device-aspect": "390 / 844",
+        "--pd-device-bezel": "3.6",
+        "--pd-device-button-depth": "0.8",
+        "--pd-device-island-height": "8.7369",
+        "--pd-device-island-top": "2.5975",
+        "--pd-device-island-width": "29.7527",
+        "--pd-device-radius": "14.8621",
+        "--pd-device-screen-radius": "11.2621",
+      }
+    `)
+    expect(deviceVars('tablet')).toMatchInlineSnapshot(`
+      {
+        "--pd-device-aspect": "1180 / 820",
+        "--pd-device-bezel": "3.2",
+        "--pd-device-button-depth": "0.8",
+        "--pd-device-radius": "4.6278",
+        "--pd-device-screen-radius": "1.4278",
+      }
+    `)
+  })
+})
