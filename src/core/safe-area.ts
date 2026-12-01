@@ -20,11 +20,20 @@ export function withSafeArea(url: string, insets: SafeArea): string {
   const query = queryAt < 0 ? '' : beforeHash.slice(queryAt + 1)
   const params = query
     .split('&')
-    .filter((part) => part && part.split('=')[0] !== SAFE_AREA_PARAM)
+    .filter((part) => part && paramName(part) !== SAFE_AREA_PARAM)
   params.push(
     `${SAFE_AREA_PARAM}=${SIDES.map((side) => Math.round(insets[side])).join(',')}`,
   )
   return `${path}?${params.join('&')}${hash}`
+}
+
+function paramName(part: string): string {
+  const name = part.split('=')[0] ?? ''
+  try {
+    return decodeURIComponent(name.replace(/\+/g, ' '))
+  } catch {
+    return name
+  }
 }
 
 /** The insets in a query string, or null when the parameter is absent or malformed. */

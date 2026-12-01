@@ -56,6 +56,12 @@ describe('withSafeArea', () => {
     )
   })
 
+  it('replaces an existing parameter whose name is percent-encoded', () => {
+    const url = withSafeArea('/demo?%70d-safe-area=1,1,1,1&a=1', insets)
+    expect(url).toBe('/demo?a=1&pd-safe-area=62,0,34,0')
+    expect(readSafeArea(url.slice(url.indexOf('?')))).toEqual(insets)
+  })
+
   it('rounds to whole pixels', () => {
     expect(withSafeArea('/d', { ...insets, top: 61.6 })).toBe(
       '/d?pd-safe-area=62,0,34,0',
