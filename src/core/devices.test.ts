@@ -76,3 +76,66 @@ describe('existing presets', () => {
     `)
   })
 })
+
+describe('real presets', () => {
+  const width = (name: 'iphone-16-pro' | 'pixel-9') => {
+    const spec = DEVICES[name]
+    return spec.viewport.width / (1 - spec.bezel * 2)
+  }
+
+  it('gives iphone-16-pro an island and its safe area', () => {
+    const g = deviceGeometry('iphone-16-pro', width('iphone-16-pro'))
+    expect(g.scale).toBeCloseTo(1, 6)
+    expect(g.island?.width).toBeCloseTo(125, 0)
+    expect(g.island?.height).toBeCloseTo(36.67, 1)
+    expect(g.island?.top).toBeCloseTo(14, 0)
+    expect(g.hole).toBeUndefined()
+    expect(g.safeArea).toEqual({ top: 62, right: 0, bottom: 34, left: 0 })
+  })
+
+  it('scales the safe area to the caller units', () => {
+    const g = deviceGeometry('iphone-16-pro', 200)
+    expect(g.safeArea?.top).toBeCloseTo(62 * g.scale, 6)
+    expect(g.safeArea?.bottom).toBeCloseTo(34 * g.scale, 6)
+  })
+
+  it('takes a cutout override object and keeps the safe area', () => {
+    const moved = deviceGeometry('iphone-16-pro', 300, {
+      type: 'hole',
+      diameter: 20,
+      top: 10,
+      x: 0.2,
+    })
+    expect(moved.hole?.x).toBe(0.2)
+    expect(moved.island).toBeUndefined()
+    const none = deviceGeometry('iphone-16-pro', 300, 'none')
+    expect(none.island).toBeUndefined()
+    expect(none.safeArea).toEqual(deviceGeometry('iphone-16-pro', 300).safeArea)
+  })
+
+  it('emits hole vars in percent of the device width', () => {
+    const vars = deviceVars('phone', {
+      cutout: { type: 'hole', diameter: 39, top: 19.5, x: 0.5 },
+    })
+    const g = deviceGeometry('phone', 100)
+    expect(Number(vars['--pd-device-hole-size'])).toBeCloseTo(39 * g.scale, 3)
+    expect(Number(vars['--pd-device-hole-top'])).toBeCloseTo(19.5 * g.scale, 3)
+    expect(Number(vars['--pd-device-hole-x'])).toBeCloseTo(50, 3)
+    expect(vars).not.toHaveProperty('--pd-device-island-width')
+  })
+})
+
+describe('pixel-9', () => {
+  it('gives pixel-9 a centered hole', () => {
+    const spec = DEVICES['pixel-9']
+    const g = deviceGeometry(
+      'pixel-9',
+      spec.viewport.width / (1 - spec.bezel * 2),
+    )
+    expect(g.hole?.x).toBe(0.5)
+    expect(g.hole?.diameter).toBeCloseTo(30.5, 0)
+    expect(g.hole?.top).toBeCloseTo(17.5, 0)
+    expect(g.island).toBeUndefined()
+    expect(g.safeArea).toEqual({ top: 50, right: 0, bottom: 24, left: 0 })
+  })
+})

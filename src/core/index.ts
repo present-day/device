@@ -1,5 +1,6 @@
 export {
   type Cutout,
+  type CutoutSpec,
   DEVICES,
   type DeviceButton,
   type DeviceGeometry,
@@ -7,8 +8,10 @@ export {
   type DeviceSpec,
   deviceGeometry,
   deviceVars,
+  type HomeIndicatorSpec,
   resolveDevice,
   type SafeArea,
+  type StatusBarSpec,
 } from './devices'
 export { type DeviceHTMLOptions, deviceHTML } from './html'
 export {
