@@ -1,5 +1,13 @@
 export type Cutout = 'island' | 'none'
 
+/** Insets from each screen edge that content should clear, in viewport CSS px, portrait. */
+export interface SafeArea {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
 export interface DeviceButton {
   side: 'left' | 'right' | 'top'
   /** Where the button starts, as a fraction of that side's length. */

@@ -8,5 +8,12 @@ export {
   deviceGeometry,
   deviceVars,
   resolveDevice,
+  type SafeArea,
 } from './devices'
 export { type DeviceHTMLOptions, deviceHTML } from './html'
+export {
+  applySafeArea,
+  readSafeArea,
+  SAFE_AREA_PARAM,
+  withSafeArea,
+} from './safe-area'
