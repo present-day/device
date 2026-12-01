@@ -103,7 +103,7 @@ export const DEVICES = {
     screenRadius: 62 / 402,
     cutout: { type: 'island', width: 125, height: 36.67, top: 14 },
     safeArea: { top: 62, right: 0, bottom: 34, left: 0 },
-    statusBar: { time: 74, icons: 63, center: 33, fontSize: 17 },
+    statusBar: { time: 74, icons: 73, center: 33, fontSize: 17 },
     homeIndicator: { width: 134, height: 5, bottom: 8 },
     buttons: [
       { side: 'left', start: 0.175, length: 0.045 },
