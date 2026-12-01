@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -147,12 +150,197 @@ describe('Device on the phone', () => {
   it('renders as before', () => {
     const shot = render(<Device src="/a.webp" alt="A" />)
     expect(shot.container.innerHTML).toMatchInlineSnapshot(
-      `"<div class="pd-device" data-interactive="false" style="--pd-device-aspect: 390 / 844; --pd-device-bezel: 3.6; --pd-device-radius: 14.8621; --pd-device-screen-radius: 11.2621; --pd-device-button-depth: 0.8; --pd-device-island-width: 29.7527; --pd-device-island-height: 8.7369; --pd-device-island-top: 2.5975;"><div class="pd-device-body"><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 17.5%; --pd-device-button-length: 4.5%;"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 25.5%; --pd-device-button-length: 8.5%;"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 36%; --pd-device-button-length: 8.5%;"></span><span class="pd-device-button" data-side="right" style="--pd-device-button-start: 28.999999999999996%; --pd-device-button-length: 14.000000000000002%;"></span><div class="pd-device-screen"><img alt="A" loading="lazy" decoding="async" class="pd-device-fill" src="/a.webp"><span class="pd-device-island"></span></div></div></div>"`,
+      `"<div class="pd-device" data-interactive="false" style="--pd-device-aspect: 390 / 844; --pd-device-bezel: 3.6; --pd-device-radius: 14.8621; --pd-device-screen-radius: 11.2621; --pd-device-button-depth: 0.8; --pd-device-island-width: 29.7527; --pd-device-island-height: 8.7369; --pd-device-island-top: 2.5975;"><div class="pd-device-body"><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 17.5%; --pd-device-button-length: 4.5%;"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 25.5%; --pd-device-button-length: 8.5%;"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 36%; --pd-device-button-length: 8.5%;"></span><span class="pd-device-button" data-side="right" style="--pd-device-button-start: 28.999999999999996%; --pd-device-button-length: 14.000000000000002%;"></span><div class="pd-device-screen"><img alt="A" loading="lazy" decoding="async" class="pd-device-fill" src="/a.webp"><span class="pd-device-island" aria-hidden="true"></span></div></div></div>"`,
     )
     shot.unmount()
     const page = render(<Device iframe="https://x.dev/" title="Demo" />)
     expect(page.container.innerHTML).toMatchInlineSnapshot(
       `"<div class="pd-device" data-interactive="false" data-status="loading" style="--pd-device-aspect: 390 / 844; --pd-device-bezel: 3.6; --pd-device-radius: 14.8621; --pd-device-screen-radius: 11.2621; --pd-device-button-depth: 0.8;"><div class="pd-device-body"><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 17.5%; --pd-device-button-length: 4.5%;"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 25.5%; --pd-device-button-length: 8.5%;"></span><span class="pd-device-button" data-side="left" style="--pd-device-button-start: 36%; --pd-device-button-length: 8.5%;"></span><span class="pd-device-button" data-side="right" style="--pd-device-button-start: 28.999999999999996%; --pd-device-button-length: 14.000000000000002%;"></span><div class="pd-device-screen"><iframe src="https://x.dev/" title="Demo" loading="lazy" tabindex="-1" class="pd-device-viewport pd-device-content" style="width: 390px; height: 844px;"></iframe></div></div></div>"`,
     )
+  })
+})
+
+describe('safe area', () => {
+  const css = readFileSync(resolve('src/core/styles.css'), 'utf8')
+
+  it('reserves the bands by default for an iframe on a preset with a safe area', () => {
+    const { container } = render(
+      <Device device="iphone-16-pro" iframe="https://x.dev/" title="Demo" />,
+    )
+    const frame = screen.getByTitle('Demo')
+    expect(frame.getAttribute('src')).toBe('https://x.dev/')
+    expect(frame).toHaveStyle({ width: '402px', height: `${874 - 62 - 34}px` })
+    expect(
+      container.querySelector('.pd-device-status[data-mode="reserve"]'),
+    ).not.toBeNull()
+    expect(container.querySelector('.pd-device-island')).not.toBeNull()
+  })
+
+  it('passes the insets to an iframe in expose', () => {
+    render(
+      <Device
+        device="iphone-16-pro"
+        safeArea="expose"
+        iframe="https://x.dev/?a=1"
+        title="Demo"
+      />,
+    )
+    const frame = screen.getByTitle('Demo')
+    expect(frame.getAttribute('src')).toBe(
+      'https://x.dev/?a=1&pd-safe-area=62,0,34,0',
+    )
+    expect(frame).toHaveStyle({ height: '874px' })
+  })
+
+  it('sets the variables on children in expose and zeros them in reserve', () => {
+    const { container, rerender } = render(
+      <Device device="iphone-16-pro" safeArea="expose" fit="viewport">
+        <p>Hi</p>
+      </Device>,
+    )
+    const content = () =>
+      container.querySelector<HTMLElement>('.pd-device-content')
+    expect(content()?.style.getPropertyValue('--pd-safe-top')).toBe('62px')
+    expect(content()?.style.getPropertyValue('--pd-safe-bottom')).toBe('34px')
+    rerender(
+      <Device device="iphone-16-pro" fit="viewport">
+        <p>Hi</p>
+      </Device>,
+    )
+    expect(content()?.style.getPropertyValue('--pd-safe-top')).toBe('0px')
+    expect(content()).toHaveStyle({ height: `${874 - 62 - 34}px` })
+  })
+
+  it('scales the children variables to the screen with fit screen', () => {
+    const { container } = render(
+      <Device device="iphone-16-pro" safeArea="expose">
+        <p>Hi</p>
+      </Device>,
+    )
+    const value = container
+      .querySelector<HTMLElement>('.pd-device-content')
+      ?.style.getPropertyValue('--pd-safe-top')
+    expect(value).toMatch(/^calc\([\d.]+ \* 1cqi\)$/)
+  })
+
+  it('leaves a screenshot alone by default', () => {
+    const { container } = render(
+      <Device device="iphone-16-pro" src="/a.webp" alt="A" />,
+    )
+    expect(container.querySelector('.pd-device-status')).toBeNull()
+    expect(container.querySelector('.pd-device-island')).not.toBeNull()
+  })
+
+  it('draws no cutout for cutout none but keeps the insets', () => {
+    const { container } = render(
+      <Device
+        device="iphone-16-pro"
+        cutout="none"
+        safeArea="expose"
+        iframe="https://x.dev/"
+        title="Demo"
+      />,
+    )
+    expect(container.querySelector('.pd-device-island')).toBeNull()
+    expect(screen.getByTitle('Demo').getAttribute('src')).toContain(
+      'pd-safe-area=62,0,34,0',
+    )
+  })
+
+  it('draws the time and follows the status bar style', () => {
+    const { container } = render(
+      <Device
+        device="iphone-16-pro"
+        statusBarStyle="light"
+        iframe="https://x.dev/"
+        title="Demo"
+      />,
+    )
+    const bar = container.querySelector('.pd-device-status')
+    expect(bar).toHaveTextContent('9:41')
+    expect(bar).toHaveAttribute('data-style', 'light')
+  })
+
+  it('updates when the device or mode changes', () => {
+    const { container, rerender } = render(
+      <Device
+        device="iphone-16-pro"
+        safeArea="expose"
+        iframe="https://x.dev/"
+        title="Demo"
+      />,
+    )
+    rerender(
+      <Device
+        device="pixel-9"
+        safeArea="expose"
+        iframe="https://x.dev/"
+        title="Demo"
+      />,
+    )
+    expect(screen.getByTitle('Demo').getAttribute('src')).toBe(
+      'https://x.dev/?pd-safe-area=50,0,24,0',
+    )
+    expect(container.querySelector('.pd-device-island')).toBeNull()
+    rerender(
+      <Device
+        device="pixel-9"
+        safeArea="reserve"
+        iframe="https://x.dev/"
+        title="Demo"
+      />,
+    )
+    expect(screen.getByTitle('Demo').getAttribute('src')).toBe('https://x.dev/')
+    expect(screen.getByTitle('Demo')).toHaveStyle({
+      height: `${923 - 50 - 24}px`,
+    })
+    rerender(
+      <Device device="pixel-9" safeArea="expose" fit="viewport">
+        <p>Hi</p>
+      </Device>,
+    )
+    expect(
+      container
+        .querySelector<HTMLElement>('.pd-device-content')
+        ?.style.getPropertyValue('--pd-safe-top'),
+    ).toBe('50px')
+  })
+
+  it('draws a hole on pixel-9 and an island on iphone-16-pro', () => {
+    const pixel = render(<Device device="pixel-9" src="/a.webp" alt="A" />)
+    expect(pixel.container.querySelector('.pd-device-hole')).not.toBeNull()
+    expect(pixel.container.querySelector('.pd-device-island')).toBeNull()
+    pixel.rerender(
+      <Device device="pixel-9" cutout="none" src="/a.webp" alt="A" />,
+    )
+    expect(pixel.container.querySelector('.pd-device-hole')).toBeNull()
+  })
+
+  it('never blocks taps on the content', () => {
+    const { container } = render(
+      <Device device="iphone-16-pro" safeArea="expose">
+        <p>Hi</p>
+      </Device>,
+    )
+    for (const selector of [
+      '.pd-device-status',
+      '.pd-device-island',
+      '.pd-device-home',
+    ])
+      expect(container.querySelector(selector)).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      )
+    for (const selector of [
+      '.pd-device-status',
+      '.pd-device-island',
+      '.pd-device-hole',
+      '.pd-device-home',
+    ])
+      expect(css).toMatch(
+        new RegExp(
+          `${selector.replace('.', '\\.')}(\\s*,[^{]*)?\\s*\\{[^}]*pointer-events: none`,
+        ),
+      )
   })
 })

@@ -8,6 +8,7 @@
  *   --pd-device-screen-color   behind the content while it loads
  *   --pd-device-edge           hairline around the body, for dark pages
  *   --pd-device-shadow         drop shadow
+ *   --pd-device-status-color   the status bar and home bands with safeArea="reserve"
  */
 
 .pd-device {
@@ -84,6 +85,157 @@ img.pd-device-fill {
   border-radius: 999px;
   background: #000;
   pointer-events: none;
+}
+
+.pd-device-hole {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--pd-device-hole-top) * 1cqi);
+  left: calc((var(--pd-device-hole-x) - var(--pd-device-bezel)) * 1cqi);
+  width: calc(var(--pd-device-hole-size) * 1cqi);
+  height: calc(var(--pd-device-hole-size) * 1cqi);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #000;
+  pointer-events: none;
+}
+
+/* reserve: content sits between the status bar and the home bands. */
+.pd-device-screen[data-safe-area="reserve"] > .pd-device-fill.pd-device-content,
+.pd-device-screen[data-safe-area="reserve"] > img.pd-device-fill {
+  top: calc(var(--pd-device-safe-top) * 1cqi);
+  bottom: calc(var(--pd-device-safe-bottom) * 1cqi);
+  height: auto;
+}
+.pd-device-screen[data-safe-area="reserve"] > .pd-device-viewport {
+  top: calc(var(--pd-device-safe-top) * 1cqi);
+}
+
+.pd-device-status,
+.pd-device-home {
+  --pd-device-ink: #000;
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.pd-device-status[data-style="light"],
+.pd-device-home[data-style="light"] {
+  --pd-device-ink: #fff;
+}
+.pd-device-status[data-mode="reserve"],
+.pd-device-home[data-mode="reserve"] {
+  background: var(--pd-device-status-color, #fff);
+}
+.pd-device-status[data-mode="reserve"][data-style="light"],
+.pd-device-home[data-mode="reserve"][data-style="light"] {
+  background: var(--pd-device-status-color, #000);
+}
+
+.pd-device-status {
+  top: 0;
+  height: calc(var(--pd-device-safe-top) * 1cqi);
+  color: var(--pd-device-ink);
+  font:
+    600 calc(var(--pd-device-status-font) * 1cqi) / 1 system-ui,
+    -apple-system,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.pd-device-status-time,
+.pd-device-status-icons {
+  position: absolute;
+  top: calc(var(--pd-device-status-center) * 1cqi);
+  translate: -50% -50%;
+}
+.pd-device-status-time {
+  left: calc(var(--pd-device-status-time) * 1cqi);
+}
+.pd-device-status-icons {
+  right: calc(var(--pd-device-status-icons) * 1cqi);
+  translate: 50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 0.7em;
+}
+.pd-device-status-signal {
+  width: 1.05em;
+  height: 0.7em;
+  background: linear-gradient(
+    to right,
+    var(--pd-device-ink) 0 18%,
+    transparent 18% 27%,
+    var(--pd-device-ink) 27% 45%,
+    transparent 45% 55%,
+    var(--pd-device-ink) 55% 73%,
+    transparent 73% 82%,
+    var(--pd-device-ink) 82%
+  );
+  clip-path: polygon(
+    0 75%,
+    18% 75%,
+    18% 55%,
+    27% 55%,
+    27% 38%,
+    45% 38%,
+    45% 20%,
+    55% 20%,
+    55% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.pd-device-status-wifi {
+  width: 0.95em;
+  height: 0.7em;
+  background: var(--pd-device-ink);
+  clip-path: polygon(50% 100%, 0 28%, 18% 12%, 50% 0, 82% 12%, 100% 28%);
+  border-radius: 50% 50% 0 0;
+}
+.pd-device-status-battery {
+  position: relative;
+  width: 1.55em;
+  height: 0.75em;
+  border: 0.08em solid var(--pd-device-ink);
+  border-radius: 0.22em;
+  opacity: 0.95;
+}
+.pd-device-status-battery::before {
+  content: "";
+  position: absolute;
+  inset: 0.08em;
+  border-radius: 0.12em;
+  background: var(--pd-device-ink);
+}
+.pd-device-status-battery::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 30%;
+  width: 0.08em;
+  height: 40%;
+  margin-left: 0.06em;
+  border-radius: 0 0.1em 0.1em 0;
+  background: var(--pd-device-ink);
+}
+
+.pd-device-home {
+  bottom: 0;
+  height: calc(var(--pd-device-safe-bottom) * 1cqi);
+}
+.pd-device-home::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pd-device-home-bottom) * 1cqi);
+  width: calc(var(--pd-device-home-width) * 1cqi);
+  height: calc(var(--pd-device-home-height) * 1cqi);
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--pd-device-ink);
 }
 
 .pd-device-button {
