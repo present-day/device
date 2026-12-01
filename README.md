@@ -53,6 +53,21 @@ The stylesheet is imported for you. Give the device a width, or a `maxHeight` (a
 | `ready`, `failed`                |                 | Outside signals, e.g. from `postMessage`, since `load` can fire before hydration                                                                                                                                                                                                                                                                |
 | `onStatusChange`                 |                 | `'loading'`, `'ready'` or `'failed'`                                                                                                                                                                                                                                                                                                            |
 
+Children are clipped to the screen but don't scroll on their own. To scroll, give your content its own `overflow: auto` element. With `fit: 'screen'`, a `position: fixed` element inside sticks to the browser window, not the phone's screen. To keep it on the screen, add `contain: layout paint` to a wrapper outside the scrolling element; on the scrolling element itself, the fixed element would scroll away with the content. With `fit: 'viewport'` it already stays on the screen.
+
+```tsx
+const demo = (
+  <Device device="iphone-16-pro" safeArea="expose">
+    <div style={{ height: '100%', contain: 'layout paint' }}>
+      <div style={{ height: '100%', overflow: 'auto' }}>
+        <Feed />
+      </div>
+      <BottomSheet /> {/* position: fixed, pinned to the phone's screen */}
+    </div>
+  </Device>
+)
+```
+
 ## Presets
 
 | `device`        | Viewport   | Cutout                            | Safe area (top, bottom) |
