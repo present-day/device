@@ -2,6 +2,7 @@ import {
   type Cutout,
   type DeviceName,
   type DeviceSpec,
+  deviceGeometry,
   deviceVars,
   resolveDevice,
 } from './devices'
@@ -36,6 +37,12 @@ export interface DeviceHTMLOptions {
 export function deviceHTML(options: DeviceHTMLOptions): string {
   const spec = resolveDevice(options.device)
   const cutout = options.cutout ?? spec.cutout
+  const geometry = deviceGeometry(spec, 100, cutout)
+  const cutoutHTML = geometry.island
+    ? '<span class="pd-device-island"></span>'
+    : geometry.hole
+      ? '<span class="pd-device-hole"></span>'
+      : ''
   const style = Object.entries(
     deviceVars(spec, { cutout, maxHeight: options.maxHeight }),
   )
@@ -55,5 +62,5 @@ export function deviceHTML(options: DeviceHTMLOptions): string {
     ? `pd-device ${esc(options.className)}`
     : 'pd-device'
 
-  return `<span class="${className}" style="${esc(style)}"><span class="pd-device-body">${buttons}<span class="pd-device-screen"><img class="pd-device-fill" src="${esc(options.src)}" alt="${esc(options.alt)}"${size} loading="${options.loading ?? 'lazy'}" decoding="async">${cutout === 'island' ? '<span class="pd-device-island"></span>' : ''}</span></span></span>`
+  return `<span class="${className}" style="${esc(style)}"><span class="pd-device-body">${buttons}<span class="pd-device-screen"><img class="pd-device-fill" src="${esc(options.src)}" alt="${esc(options.alt)}"${size} loading="${options.loading ?? 'lazy'}" decoding="async">${cutoutHTML}</span></span></span>`
 }

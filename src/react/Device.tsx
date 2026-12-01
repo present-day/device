@@ -15,18 +15,35 @@ import {
   type Cutout,
   type DeviceName,
   type DeviceSpec,
+  deviceGeometry,
   deviceVars,
   resolveDevice,
+  type SafeArea,
 } from '../core/devices'
+import { withSafeArea } from '../core/safe-area'
 
 export type DeviceStatus = 'loading' | 'ready' | 'failed'
+
+export type SafeAreaMode = 'expose' | 'reserve' | 'none'
 
 export interface DeviceProps {
   /** A preset or your own spec. Defaults to `phone`. */
   device?: DeviceName | DeviceSpec
-  /** Defaults to the device's own cutout, except over an iframe, where the
-   * embedded page has no safe area and the island would cover its header. */
+  /** Defaults to the device's own cutout. On a device without a safe area
+   * (`phone`) it's hidden over an iframe, which would have no way to clear it.
+   * `none` hides the drawing; the insets still come from the device. */
   cutout?: Cutout
+  /**
+   * How content meets the cutout, on devices with a safe area:
+   * `expose` runs content edge to edge and gives it the insets as
+   * `--pd-safe-*` (children) or a `pd-safe-area` URL parameter (iframes);
+   * `reserve` draws solid bars and lays content out between them;
+   * `none` draws no status bar. Defaults to `reserve` for iframes and
+   * children and `none` for screenshots.
+   */
+  safeArea?: SafeAreaMode
+  /** `dark` (default) draws dark text for light content. */
+  statusBarStyle?: 'dark' | 'light'
   /** Any CSS length. The width shrinks so the whole device fits. */
   maxHeight?: string
   className?: string
@@ -82,6 +99,8 @@ const useIsoLayoutEffect =
 export function Device({
   device = 'phone',
   cutout,
+  safeArea,
+  statusBarStyle = 'dark',
   maxHeight,
   className,
   style,
@@ -102,7 +121,12 @@ export function Device({
   onStatusChange,
 }: DeviceProps) {
   const spec = resolveDevice(device)
-  const shownCutout = cutout ?? (iframe ? 'none' : spec.cutout)
+  const insets = spec.safeArea
+  const mode: SafeAreaMode = !insets
+    ? 'none'
+    : (safeArea ?? (iframe || (!src && children != null) ? 'reserve' : 'none'))
+  const shownCutout = cutout ?? (iframe && !insets ? 'none' : spec.cutout)
+  const geometry = deviceGeometry(spec, 100, shownCutout)
   const rootRef = useRef<HTMLDivElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
   const status = useLoadStatus({
@@ -132,10 +156,20 @@ export function Device({
     return () => observer.disconnect()
   }, [scaled, spec.viewport.width])
 
+  const reserved = mode === 'reserve' && insets
   const viewportStyle = {
     width: spec.viewport.width,
-    height: spec.viewport.height,
+    height: reserved
+      ? spec.viewport.height - insets.top - insets.bottom
+      : spec.viewport.height,
   }
+  const contentVars =
+    mode === 'none' || !insets
+      ? undefined
+      : safeAreaVars(
+          mode === 'expose' ? insets : ZERO,
+          fit === 'viewport' ? undefined : geometry.safeArea,
+        )
 
   let content: ReactNode
   if (iframe && status.value === 'failed') {
@@ -148,7 +182,9 @@ export function Device({
     const { onLoad, ...rest } = iframeProps ?? {}
     content = (
       <iframe
-        src={iframe}
+        src={
+          mode === 'expose' && insets ? withSafeArea(iframe, insets) : iframe
+        }
         title={title}
         loading="lazy"
         tabIndex={interactive ? undefined : -1}
@@ -177,12 +213,14 @@ export function Device({
       fit === 'viewport' ? (
         <div
           className="pd-device-viewport pd-device-content"
-          style={viewportStyle}
+          style={{ ...viewportStyle, ...contentVars }}
         >
           {children}
         </div>
       ) : (
-        <div className="pd-device-fill pd-device-content">{children}</div>
+        <div className="pd-device-fill pd-device-content" style={contentVars}>
+          {children}
+        </div>
       )
   }
 
@@ -213,17 +251,92 @@ export function Device({
             }
           />
         ))}
-        <div ref={screenRef} className="pd-device-screen">
+        <div
+          ref={screenRef}
+          className="pd-device-screen"
+          data-safe-area={mode === 'none' ? undefined : mode}
+        >
           {content}
           {overlay != null ? (
             <div className="pd-device-fill">{overlay}</div>
           ) : null}
-          {shownCutout === 'island' ? (
-            <span className="pd-device-island" />
+          {mode !== 'none' ? (
+            <>
+              <StatusBar
+                mode={mode}
+                barStyle={statusBarStyle}
+                drawn={!!spec.statusBar}
+              />
+              {spec.homeIndicator ? (
+                <span
+                  className="pd-device-home"
+                  data-mode={mode}
+                  data-style={statusBarStyle}
+                  aria-hidden="true"
+                />
+              ) : null}
+            </>
+          ) : null}
+          {geometry.island ? (
+            <span className="pd-device-island" aria-hidden="true" />
+          ) : null}
+          {geometry.hole ? (
+            <span className="pd-device-hole" aria-hidden="true" />
           ) : null}
         </div>
       </div>
     </div>
+  )
+}
+
+const ZERO: SafeArea = { top: 0, right: 0, bottom: 0, left: 0 }
+
+/** `--pd-safe-*` in viewport px, or in `cqi` of the device when drawn at the screen's size. */
+function safeAreaVars(insets: SafeArea, screen?: SafeArea): CSSProperties {
+  const value = (side: keyof SafeArea) =>
+    screen && insets[side]
+      ? `calc(${Math.round(screen[side] * 1e4) / 1e4} * 1cqi)`
+      : `${insets[side]}px`
+  return {
+    '--pd-safe-top': value('top'),
+    '--pd-safe-right': value('right'),
+    '--pd-safe-bottom': value('bottom'),
+    '--pd-safe-left': value('left'),
+  } as CSSProperties
+}
+
+function StatusBar({
+  mode,
+  barStyle,
+  drawn,
+}: {
+  mode: SafeAreaMode
+  barStyle: 'dark' | 'light'
+  drawn: boolean
+}) {
+  if (!drawn)
+    return (
+      <span
+        className="pd-device-status"
+        data-mode={mode}
+        data-style={barStyle}
+        aria-hidden="true"
+      />
+    )
+  return (
+    <span
+      className="pd-device-status"
+      data-mode={mode}
+      data-style={barStyle}
+      aria-hidden="true"
+    >
+      <span className="pd-device-status-time">9:41</span>
+      <span className="pd-device-status-icons">
+        <span className="pd-device-status-signal" />
+        <span className="pd-device-status-wifi" />
+        <span className="pd-device-status-battery" />
+      </span>
+    </span>
   )
 }
 

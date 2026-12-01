@@ -1,2 +1,7 @@
 export * from './core'
-export { Device, type DeviceProps, type DeviceStatus } from './react/Device'
+export {
+  Device,
+  type DeviceProps,
+  type DeviceStatus,
+  type SafeAreaMode,
+} from './react/Device'
