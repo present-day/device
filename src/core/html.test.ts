@@ -47,3 +47,21 @@ describe('deviceHTML on the phone', () => {
     )
   })
 })
+
+describe('deviceHTML cutout shapes', () => {
+  it('draws the hole on pixel-9 and the island on iphone-16-pro', () => {
+    const pixel = deviceHTML({ device: 'pixel-9', src: '/a.webp', alt: '' })
+    expect(pixel).toContain('<span class="pd-device-hole"></span>')
+    expect(pixel).not.toContain('pd-device-island')
+    expect(
+      deviceHTML({ device: 'iphone-16-pro', src: '/a.webp', alt: '' }),
+    ).toContain('<span class="pd-device-island"></span>')
+  })
+
+  it('draws no status bar', () => {
+    for (const device of ['iphone-16-pro', 'pixel-9'] as const)
+      expect(deviceHTML({ device, src: '/a.webp', alt: '' })).not.toMatch(
+        /class="pd-device-(status|home)/,
+      )
+  })
+})
