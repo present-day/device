@@ -4,6 +4,15 @@ Phone and tablet frames for screenshots, embedded pages and live content. Every 
 
 The frame takes its shape from the content: the phone screen is 390 × 844 CSS pixels (an iPhone 12 to 14), so a screenshot or a page laid out at that size fills it exactly. The real-phone presets also draw the status bar and tell the content where the cutout is, the way a phone's safe area does.
 
+<table>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/phone.webp" alt="The phone preset showing a screenshot" width="160"><br><code>phone</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/iphone-16-pro.webp" alt="The iPhone 16 Pro preset with its Dynamic Island and status bar" width="160"><br><code>iphone-16-pro</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/pixel-9.webp" alt="The Pixel 9 preset with its punch-hole camera" width="160"><br><code>pixel-9</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/tablet.webp" alt="The tablet preset showing a screenshot" width="320"><br><code>tablet</code></td>
+  </tr>
+</table>
+
 ```sh
 npm i @present-day/device
 ```
@@ -64,6 +73,14 @@ On a preset with a safe area, `safeArea` decides how the content meets the cutou
 | `reserve` | `iframe` and `children` | Solid status bar and home bands; the content gets the screen between them. Works with any content               |
 | `expose`  |                         | Content runs edge to edge under a transparent status bar and gets the insets, so it can clear the cutout itself |
 | `none`    | `src`                   | No status bar or insets; a screenshot carries its own                                                           |
+
+<table>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/safe-area-reserve.webp" alt="Reserve: solid status bar and home bands around the content" width="180"><br><code>reserve</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/iphone-16-pro.webp" alt="Expose: content runs edge to edge and clears the Dynamic Island itself" width="180"><br><code>expose</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/present-day/device/main/.github/readme/safe-area-none.webp" alt="None: no status bar or insets, so the header sits under the Dynamic Island" width="180"><br><code>none</code></td>
+  </tr>
+</table>
 
 In `expose`, content reads four CSS variables, `--pd-safe-top`, `--pd-safe-right`, `--pd-safe-bottom` and `--pd-safe-left`. Fall back to `env()` and the same CSS works on a real phone:
 
