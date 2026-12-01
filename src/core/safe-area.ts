@@ -4,18 +4,27 @@ import type { SafeArea } from './devices'
 export const SAFE_AREA_PARAM = 'pd-safe-area'
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const
-const BASE = 'http://pd.invalid'
-
-/** `url` with `pd-safe-area` set to the insets, rounded to whole pixels. Keeps other parameters, the hash, and relative URLs relative. */
+/**
+ * `url` with `pd-safe-area` set to the insets, rounded to whole pixels. The
+ * rest of the URL is kept exactly as given, relative or not. URLs that aren't
+ * http(s) or relative, such as `data:` and `about:blank`, come back unchanged.
+ */
 export function withSafeArea(url: string, insets: SafeArea): string {
-  const absolute = /^[a-z][a-z\d+.-]*:/i.test(url)
-  const parsed = new URL(url, BASE)
-  parsed.searchParams.set(
-    SAFE_AREA_PARAM,
-    SIDES.map((side) => Math.round(insets[side])).join(','),
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(url)?.[1]?.toLowerCase()
+  if (scheme && scheme !== 'http' && scheme !== 'https') return url
+  const hashAt = url.indexOf('#')
+  const hash = hashAt < 0 ? '' : url.slice(hashAt)
+  const beforeHash = hashAt < 0 ? url : url.slice(0, hashAt)
+  const queryAt = beforeHash.indexOf('?')
+  const path = queryAt < 0 ? beforeHash : beforeHash.slice(0, queryAt)
+  const query = queryAt < 0 ? '' : beforeHash.slice(queryAt + 1)
+  const params = query
+    .split('&')
+    .filter((part) => part && part.split('=')[0] !== SAFE_AREA_PARAM)
+  params.push(
+    `${SAFE_AREA_PARAM}=${SIDES.map((side) => Math.round(insets[side])).join(',')}`,
   )
-  const out = parsed.toString().replace(/%2C/gi, ',')
-  return absolute ? out : out.slice(BASE.length)
+  return `${path}?${params.join('&')}${hash}`
 }
 
 /** The insets in a query string, or null when the parameter is absent or malformed. */

@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
+import { DEVICES } from '../core/devices'
 import { intersectionObservers } from '../test/setup'
 import { Device } from './Device'
 
@@ -314,6 +314,28 @@ describe('safe area', () => {
       <Device device="pixel-9" cutout="none" src="/a.webp" alt="A" />,
     )
     expect(pixel.container.querySelector('.pd-device-hole')).toBeNull()
+  })
+
+  it('draws no time or icons for a spec without a status bar', () => {
+    const { container } = render(
+      <Device
+        device={{ ...DEVICES['iphone-16-pro'], statusBar: undefined }}
+        iframe="https://x.dev/"
+        title="Demo"
+      />,
+    )
+    expect(container.querySelector('.pd-device-status-time')).toBeNull()
+    expect(container.querySelector('.pd-device-status-icons')).toBeNull()
+  })
+
+  it('keeps content below the status bar and cutout in the stacking order', () => {
+    expect(css).toMatch(/\.pd-device-content\s*\{[^}]*isolation: isolate/)
+  })
+
+  it('stretches a reserved screenshot between the bands', () => {
+    expect(css.replace(/\s+/g, '')).toMatch(
+      /img\.pd-device-fill\{[^}]*height:calc\(100%-\(var\(--pd-device-safe-top\)\+var\(--pd-device-safe-bottom\)\)\*1cqi\)/,
+    )
   })
 
   it('never blocks taps on the content', () => {

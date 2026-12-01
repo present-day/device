@@ -23,6 +23,39 @@ describe('withSafeArea', () => {
     )
   })
 
+  it.each([
+    ['demo.html', 'demo.html?pd-safe-area=62,0,34,0'],
+    ['./demo.html?x=1', './demo.html?x=1&pd-safe-area=62,0,34,0'],
+    ['../demo/', '../demo/?pd-safe-area=62,0,34,0'],
+    ['?story=a', '?story=a&pd-safe-area=62,0,34,0'],
+    ['#top', '?pd-safe-area=62,0,34,0#top'],
+    ['//x.dev/a', '//x.dev/a?pd-safe-area=62,0,34,0'],
+  ])('keeps %s relative', (url, expected) => {
+    expect(withSafeArea(url, insets)).toBe(expected)
+  })
+
+  it('leaves the rest of the URL exactly as given', () => {
+    expect(
+      withSafeArea('https://x.dev/a%2Cb/?r=1%2C2&q=a%20b&flag#x%2Cy', insets),
+    ).toBe(
+      'https://x.dev/a%2Cb/?r=1%2C2&q=a%20b&flag&pd-safe-area=62,0,34,0#x%2Cy',
+    )
+  })
+
+  it.each([
+    'data:text/html;base64,PGI+',
+    'blob:https://x.dev/1',
+    'about:blank',
+  ])('passes %s through', (url) => {
+    expect(withSafeArea(url, insets)).toBe(url)
+  })
+
+  it('does not throw on an unparseable URL', () => {
+    expect(withSafeArea('http://', insets)).toBe(
+      'http://?pd-safe-area=62,0,34,0',
+    )
+  })
+
   it('rounds to whole pixels', () => {
     expect(withSafeArea('/d', { ...insets, top: 61.6 })).toBe(
       '/d?pd-safe-area=62,0,34,0',

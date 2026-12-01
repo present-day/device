@@ -262,7 +262,11 @@ export function Device({
           ) : null}
           {mode !== 'none' ? (
             <>
-              <StatusBar mode={mode} barStyle={statusBarStyle} />
+              <StatusBar
+                mode={mode}
+                barStyle={statusBarStyle}
+                drawn={!!spec.statusBar}
+              />
               {spec.homeIndicator ? (
                 <span
                   className="pd-device-home"
@@ -304,10 +308,21 @@ function safeAreaVars(insets: SafeArea, screen?: SafeArea): CSSProperties {
 function StatusBar({
   mode,
   barStyle,
+  drawn,
 }: {
   mode: SafeAreaMode
   barStyle: 'dark' | 'light'
+  drawn: boolean
 }) {
+  if (!drawn)
+    return (
+      <span
+        className="pd-device-status"
+        data-mode={mode}
+        data-style={barStyle}
+        aria-hidden="true"
+      />
+    )
   return (
     <span
       className="pd-device-status"

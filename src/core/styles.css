@@ -70,6 +70,11 @@ img.pd-device-fill {
   visibility: hidden;
 }
 
+/* Keeps content's own z-indexes below the status bar and cutout. */
+.pd-device-content {
+  isolation: isolate;
+}
+
 .pd-device[data-interactive="false"] .pd-device-content {
   pointer-events: none;
 }
@@ -104,8 +109,11 @@ img.pd-device-fill {
 .pd-device-screen[data-safe-area="reserve"] > .pd-device-fill.pd-device-content,
 .pd-device-screen[data-safe-area="reserve"] > img.pd-device-fill {
   top: calc(var(--pd-device-safe-top) * 1cqi);
-  bottom: calc(var(--pd-device-safe-bottom) * 1cqi);
-  height: auto;
+  height: calc(
+    100% -
+    (var(--pd-device-safe-top) + var(--pd-device-safe-bottom)) *
+    1cqi
+  );
 }
 .pd-device-screen[data-safe-area="reserve"] > .pd-device-viewport {
   top: calc(var(--pd-device-safe-top) * 1cqi);
