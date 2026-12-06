@@ -1,6 +1,6 @@
 {
   "name": "@present-day/device",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Phone and tablet frames for screenshots, embedded pages and live content, drawn in CSS from one set of proportions",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
