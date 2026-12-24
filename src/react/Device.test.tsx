@@ -103,6 +103,43 @@ describe('Device', () => {
     beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())
 
+    it('gives a new page its own chance to load', () => {
+      const onStatusChange = vi.fn()
+      const tree = (iframe: string) => (
+        <Device
+          iframe={iframe}
+          title="Demo"
+          loadTimeout={1000}
+          fallback={<p>Taking a break</p>}
+          onStatusChange={onStatusChange}
+        />
+      )
+      const { rerender } = render(tree('https://example.com/a'))
+      const timeOut = () =>
+        act(() => {
+          for (const observer of intersectionObservers) observer.enter()
+          vi.advanceTimersByTime(1000)
+        })
+      timeOut()
+      expect(screen.getByText('Taking a break')).toBeInTheDocument()
+
+      rerender(tree('https://example.com/b'))
+      fireEvent.load(screen.getByTitle('Demo'))
+      expect(screen.queryByText('Taking a break')).toBeNull()
+
+      rerender(tree('https://example.com/c'))
+      timeOut()
+      expect(screen.getByText('Taking a break')).toBeInTheDocument()
+      expect(onStatusChange.mock.calls.flat()).toEqual([
+        'loading',
+        'failed',
+        'loading',
+        'ready',
+        'loading',
+        'failed',
+      ])
+    })
+
     const renderTimed = (props: { ready?: boolean } = {}) =>
       render(
         <Device

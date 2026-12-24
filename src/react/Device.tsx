@@ -130,7 +130,7 @@ export function Device({
   const rootRef = useRef<HTMLDivElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
   const status = useLoadStatus({
-    active: !!iframe,
+    page: iframe,
     rootRef,
     loadTimeout,
     ready,
@@ -347,25 +347,33 @@ function StatusBar({
 /**
  * `loading` until the iframe fires `load` (or `ready` is passed), `failed` if
  * `loadTimeout` runs out first. Once ready it never regresses: a slow
- * navigation inside the page is not an outage. The clock starts when the
+ * navigation inside the page is not an outage. A new URL starts over. The clock starts when the
  * device first scrolls into view, since the iframe loads lazily.
  */
 function useLoadStatus({
-  active,
+  page,
   rootRef,
   loadTimeout,
   ready,
   failed,
   onStatusChange,
 }: {
-  active: boolean
+  page: string | undefined
   rootRef: RefObject<HTMLDivElement | null>
   loadTimeout?: number
   ready?: boolean
   failed?: boolean
   onStatusChange?: (status: DeviceStatus) => void
 }) {
+  const active = !!page
+  // A change of hash alone loads nothing, so no `load` would follow it.
+  const url = page?.split('#')[0]
+  const [ownUrl, setOwnUrl] = useState(url)
   const [own, setOwn] = useState<DeviceStatus>('loading')
+  if (url !== ownUrl) {
+    setOwnUrl(url)
+    setOwn('loading')
+  }
   const value: DeviceStatus = failed
     ? 'failed'
     : ready || own === 'ready'
@@ -404,7 +412,7 @@ function useLoadStatus({
       observer.disconnect()
       clearTimeout(timer)
     }
-  }, [active, loadTimeout, rootRef])
+  }, [active, url, loadTimeout, rootRef])
 
   return {
     value,
