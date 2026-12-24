@@ -43,9 +43,11 @@
     "prepublishOnly": "bun run build",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc --noEmit -p e2e",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:size": "node scripts/size.mjs",
+    "test:e2e": "playwright test --config e2e"
   },
   "keywords": [
     "react",
@@ -78,7 +80,9 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "^2.4.12",
+    "@playwright/test": "1.66.0",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/react-vite": "^11.0.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -86,6 +90,7 @@
     "@types/node": "^26.6.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
     "happy-dom": "^21.0.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
