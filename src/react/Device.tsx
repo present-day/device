@@ -386,8 +386,14 @@ function useLoadStatus({
   useEffect(() => {
     onChangeRef.current = onStatusChange
   })
+  // StrictMode runs this twice on mount, with the one status.
+  const reportedRef = useRef<DeviceStatus | null>(null)
   useEffect(() => {
-    if (active) onChangeRef.current?.(value)
+    if (!active) reportedRef.current = null
+    else if (reportedRef.current !== value) {
+      reportedRef.current = value
+      onChangeRef.current?.(value)
+    }
   }, [active, value])
 
   const valueRef = useRef(value)
