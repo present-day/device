@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@present-day/device": ["../src/index.ts"],
+      "@present-day/device/core": ["../src/core/index.ts"]
+    }
+  },
+  "include": ["."],
+  "exclude": []
+}

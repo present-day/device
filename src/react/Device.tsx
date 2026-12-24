@@ -142,11 +142,15 @@ export function Device({
   useIsoLayoutEffect(() => {
     const screen = screenRef.current
     if (!scaled || !screen) return
+    // The laid-out width, fractions included: clientWidth is rounded, which
+    // left a hairline of the screen's background beside and under the content.
     const measure = () => {
-      if (!screen.clientWidth) return
+      const width =
+        parseFloat(getComputedStyle(screen).width) || screen.clientWidth
+      if (!width) return
       screen.style.setProperty(
         '--pd-device-scale',
-        String(screen.clientWidth / spec.viewport.width),
+        String(width / spec.viewport.width),
       )
       screen.dataset.scaled = ''
     }

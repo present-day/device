@@ -141,6 +141,10 @@ deviceHTML({ src: '/shots/map.webp', alt: 'The map', width: 390, height: 844 })
 bun install
 bun run storybook
 bun run test
+bun run build
+bunx playwright install --with-deps   # once, for the e2e browsers
+bun run test:e2e    # Chromium, Firefox and WebKit, against the build
+bun run test:size   # gzipped size against the budget in scripts/size.mjs
 ```
 
 ## Made by Present Day
