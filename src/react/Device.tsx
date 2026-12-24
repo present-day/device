@@ -129,8 +129,12 @@ export function Device({
   const geometry = deviceGeometry(spec, 100, shownCutout)
   const rootRef = useRef<HTMLDivElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
+  const iframeSrc =
+    iframe && mode === 'expose' && insets
+      ? withSafeArea(iframe, insets)
+      : iframe
   const status = useLoadStatus({
-    page: iframe,
+    page: iframeSrc,
     rootRef,
     loadTimeout,
     ready,
@@ -186,9 +190,7 @@ export function Device({
     const { onLoad, ...rest } = iframeProps ?? {}
     content = (
       <iframe
-        src={
-          mode === 'expose' && insets ? withSafeArea(iframe, insets) : iframe
-        }
+        src={iframeSrc}
         title={title}
         loading="lazy"
         tabIndex={interactive ? undefined : -1}

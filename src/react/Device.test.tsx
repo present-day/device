@@ -103,6 +103,24 @@ describe('Device', () => {
     beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())
 
+    it('stays ready when a URL change leaves the loaded page as it is', () => {
+      const onStatusChange = vi.fn()
+      const tree = (iframe: string) => (
+        <Device
+          device="iphone-16-pro"
+          safeArea="expose"
+          iframe={iframe}
+          title="Demo"
+          onStatusChange={onStatusChange}
+        />
+      )
+      const { rerender } = render(tree('https://x.dev/?pd-safe-area=1'))
+      fireEvent.load(screen.getByTitle('Demo'))
+      rerender(tree('https://x.dev/?pd-safe-area=2'))
+      rerender(tree('https://x.dev/?pd-safe-area=2#part'))
+      expect(onStatusChange.mock.calls.flat()).toEqual(['loading', 'ready'])
+    })
+
     it('gives a new page its own chance to load', () => {
       const onStatusChange = vi.fn()
       const tree = (iframe: string) => (
