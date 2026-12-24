@@ -170,6 +170,11 @@ test('Tab skips an embedded page unless the device is interactive', async ({
   await page.getByRole('heading').click()
   await page.keyboard.press('Tab')
   await expect(
+    page
+      .frameLocator('iframe[title="Live demo"]')
+      .getByRole('button', { name: 'Framed button' }),
+  ).toBeFocused()
+  await expect(
     page.getByRole('button', { name: 'After the device' }),
   ).not.toBeFocused()
 })
